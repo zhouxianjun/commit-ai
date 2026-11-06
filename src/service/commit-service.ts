@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 import { ProgressHandler } from '../utils/utils';
+import { normalizeCommitMessage } from '../utils/commit-message';
 import { getCurrentGitRepository, getGitApi } from '../utils/git-utils';
 import { ProviderService } from './provider-service';
 import { PromptService } from './prompt-service';
@@ -58,11 +59,12 @@ export class CommitService {
           usage,
           model
         } = await this.providerService.chatCompletion(result.messages, abortController.signal);
-        if (!commitMessage) {
+        const normalizedMessage = normalizeCommitMessage(commitMessage ?? '');
+        if (!normalizedMessage) {
           throw new Error('AI provider returned an empty message.');
         }
 
-        scmInputBox.value = commitMessage.trim();
+        scmInputBox.value = normalizedMessage;
 
         const time = Date.now() - startTime;
         const usageText = usage
